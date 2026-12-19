@@ -111,6 +111,13 @@ runs:
           for attempt in 1 2 3; do
             echo "Installing $pkg (attempt $attempt/3)..."
             if brew install "$pkg"; then
+              # The hosted Intel runner can have framework Python symlinks in /usr/local.
+              # Homebrew may install python@3.15 as a dependency but fail its initial link
+              # because of those files; retrying the same install alone cannot recover.
+              if [[ "${RUNNER_ENVIRONMENT:-}" == "github-hosted" ]] \
+                && brew list --versions python@3.15 >/dev/null 2>&1; then
+                brew link --overwrite python@3.15
+              fi
               break
             fi
             # The hosted Intel runner can have framework Python symlinks in /usr/local.
