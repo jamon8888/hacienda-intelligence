@@ -50,7 +50,16 @@ categories = ["command-line-utilities", "development-tools"]
 # dependency's comment), so machete's unused-dependency scan must skip it.
 ignored = ["serde_toon_format", "rustix"]
 [workspace]
-members = ["crates/lsp-positions", "crates/stack-graphs", "crates/tree-sitter-graph", "crates/tree-sitter-stack-graphs"]
+members = [
+  "crates/basemind-agents",
+  "crates/lsp-positions",
+  "crates/stack-graphs",
+  "crates/tree-sitter-graph",
+  "crates/tree-sitter-stack-graphs",
+]
+
+[workspace.dependencies]
+agent-client-protocol = "5"
 
 [workspace.lints.clippy]
 all = "warn"

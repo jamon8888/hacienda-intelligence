@@ -1,13 +1,15 @@
-# basemind
+# Hacienda Intelligence
 
-The context and communication layer for coding agents. One local server maps a
-repository's code, documents and git history, and gives agents a shared channel to
-coordinate — so they answer from structure and search instead of re-reading files.
+Hacienda Intelligence is the context and communication layer for coding agents. One
+local server maps a repository's code, documents and git history, and gives agents a
+shared channel to coordinate — so they answer from structure and search instead of
+re-reading files.
 
 ## Current release: v0.40.1
 
 [Download v0.40.1](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1) ·
-[Repository](https://github.com/jamon8888/hacienda-intelligence) · [Documentation](https://basemind.ai)
+[Repository](https://github.com/jamon8888/hacienda-intelligence) ·
+[Documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs)
 
 Published from `main`. This is the latest non-prerelease release; all release
 candidates and drafts were removed. The tag points at the verified build.
@@ -37,7 +39,7 @@ candidates and drafts were removed. The tag points at the verified build.
 - **Updated the agent instructions.** `AGENTS.md` now describes the agentic CLI
   adapter surfaces and their canonical sources.
 
-## What basemind provides
+## What Hacienda Intelligence provides
 
 | Area | Tools / modes |
 | --- | --- |
@@ -55,10 +57,11 @@ The same capabilities are available over MCP (`basemind serve`) and through the 
 
 ## Install and start
 
-Download an archive from the [release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
+Download an archive from the
+[release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
 for your OS and CPU, unpack it and put `basemind` on your `PATH`. The plugin
 installers for Claude Code, Codex and the other harnesses are described in the
-[full documentation](https://basemind.ai).
+[full documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs).
 
 From a repository root:
 
