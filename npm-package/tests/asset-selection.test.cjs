@@ -94,7 +94,7 @@ test("checksums file distinguishes the two profiles at one version", () => {
 
 // jamon8888/hacienda-intelligence is the canonical release source: the repository's origin
 // remote, Cargo/pyproject metadata, plugin launcher and Homebrew tap all name it.
-// Pin the wrapper to it so a regression to the fork's host is an explicit change.
+// Pin the wrapper to this canonical repository so source changes are reviewed explicitly.
 test("release URL uses the renamed hacienda-intelligence repository", () => {
   withPlatform("Linux", "x64", () => {
     withProfile("full", () => {
@@ -108,7 +108,8 @@ test("release URL uses the renamed hacienda-intelligence repository", () => {
   });
 });
 
-test("wrapper source contains the renamed jamon8888 release URL", () => {
+test("wrapper source contains the canonical Hacienda Intelligence release URL", () => {
   const source = require("node:fs").readFileSync(require.resolve("../install.js"), "utf8");
   assert.match(source, /jamon8888\/hacienda-intelligence\/releases/u);
+  assert.doesNotMatch(source, /jamon8888\/basemind\/releases/u);
 });
