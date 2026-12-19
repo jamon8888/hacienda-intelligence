@@ -23,37 +23,112 @@ candidates and drafts were removed. The tag points at the verified build.
 - Installers: Windows `setup.exe`, macOS `.dmg` (both profiles).
 - `basemind_0.40.1_checksums.txt` — verify any asset with SHA-256 before use.
 
-## What was done for this release
+## Platform overview
 
-- **Fixed the failing CI release gates.** The plugin tests now pin a short
-  `BASEMIND_COMMS_DIR`; the old setup derived a 118-byte Unix socket path from a
-  temp `HOME`, past macOS's 103-byte limit. `plugin_skew` and `plugin_tool_skew`
-  pass again on the Intel macOS leg.
-- **Hardened the Windows installer smoke test.** It removes stale config templates
-  before install (the installer uses `onlyifdoesntexist`), waits for the file,
-  prints diagnostics on failure and reports the template's first lines.
-- **Hardened macOS DMG packaging.** `hdiutil create` retries transient
-  `Resource busy` failures before failing the release.
-- **Cleaned up the release record.** 15 release candidates and 2 drafts were
-  deleted; `v0.40.1` is the single latest release with 22 assets.
-- **Updated the agent instructions.** `AGENTS.md` now describes the agentic CLI
-  adapter surfaces and their canonical sources.
+Hacienda Intelligence turns any repository into a navigable, searchable, graphable,
+and collaboratively queryable knowledge base for coding agents. Capabilities are
+exposed through both a CLI (`basemind`) and an MCP server (`basemind serve`), with
+build-time feature profiles selecting which capability families are compiled in:
+
+| Build profile | What it includes | What it withholds |
+| --- | --- | --- |
+| `full` | Code navigation, git intelligence, documents/memory, semantic code search, web crawl, agent coordination (comms/workspace/shells), comms broker, and Candle NER. | Nothing from the base surface; GraphRAG only in `hacienda-legal`. |
+| `hacienda` | Documents, memory, code-search, Candle NER and agent-comms broker for gateway integration. | Git remains available; code/web profiles present but trimmed. |
+| `hacienda-legal` | Confidential professional profile: documents with redaction + vault rehydration, memory, Candle NER and GraphRAG. | **No code tools** (MCP `code` and CLI `code`), no comms broker/transport, no crawl/web, no shells, no code-intel. Serves directly over stdio without the daemon. |
+
+The complete positive and negative capability sets for each profile are asserted by
+`tests/hacienda_legal_smoke.rs`, `tests/profile_contract.rs` and `tests/cli_parity/`,
+which check the MCP/CLI bijection for whichever profile is built.
 
 ## What Hacienda Intelligence provides
 
-| Area | Tools / modes |
-| --- | --- |
-| Code | `outline`, `symbols`, `grep`, `files`, `find`, `definition`, `references`, `callers`, `implementations`, `dependents`, `expand`, `semantic` |
-| Code graph | `calls`, `neighbors`, `path`, `subgraph`, `communities`, `entities`, `map`, `rag`, `export`, `display`, `open` |
-| Git | `status`, `recent`, `touching`, `by-path`, `churn`, `diff`, `blame`, `symbol-history`, `search` |
-| Documents & memory | `put`, `get`, `list`, `search`, `documents`, `mine`, `proposals`, `accept`, `reject`, `audit` |
-| Vault | `encrypt`, `decrypt`, `find`, `forget`, `inspect` |
-| Web | `scrape`, `crawl`, `map` |
-| Agent coordination | `register`, `thread-start`, `post`, `inbox`, `message`, `ack`, `wait`, `cleanup`, `status` |
-| Agent shells | `spawn`, `send`, `capture`, `kill`, `list`, `broadcast` |
-| Admin | `status`, `rescan`, `cache`, `telemetry`, `compress`, `delta`, `checkpoint`, `waste` |
+### Documents & memory
 
-The same capabilities are available over MCP (`basemind serve`) and through the CLI.
+The document tier is the platform's default destination for prose and data files
+(Markdown, JSON, YAML, TOML, XML, config, diff, gitignore/gitattributes, fluent,
+PDF/Office/HTML/email, images) — these route away from the code map and into the
+document tier automatically.
+
+- **Ingestion** — extraction, OCR, layout processing, chunking, headings, optional
+  keywords/entities/summary and code links. When a document's dictionary filter
+  reports no valid-word signal, the whole document retries through plain-text OCR
+  within the remaining per-document budget.
+- **Retrieval** — exact match, keyword/FTS, facet and optional vector lanes, fused
+  and re-ranked; lexical retrieval needs no vectors.
+- **Agent memory** — durable shared/private put/get/list/search/delete with audit and
+  stale-entry handling; governance mining produces accept/reject proposals rather
+  than silently accepting notes.
+- **Web ingestion** — `scrape`, `crawl`, `map` pull URL content into document
+  retrieval, with private-host policy enforced at the boundary.
+
+### Privacy, redaction & vault
+
+- `redact_text` (MCP) / `redact` (CLI) — pattern/custom-term redaction, pseudonyms,
+  PII labels and optional NER; versioned profiles (`full@1`, `legal-fr@1`,
+  `legal-fr@2`) and `require_ner` enforcement.
+- `vault` — encrypt/decrypt/find/forget/inspect map rehydration in memory; caller owns
+  blob persistence and passphrases.
+- Protected workspaces (`safe/`) — tool, shared-memory and ordinary-resource
+  restrictions with safe-mirror resource serving.
+
+### Agent coordination & shells
+
+- **Agents** (`agents` domain) — identity registration, scoped thread lifecycle,
+  posts with idempotency keys, front-matter inbox/history, acknowledgements, waits,
+  retention and health.
+- **Workspace** (`workspace` domain) — worktree, branch and claim coordination via the
+  daemon-side registry.
+- **Shells** (`shell` domain) — detached shell sessions: spawn/send/capture/kill/list/
+  broadcast with retained output and optional visual attach.
+
+### Admin, context economy & evaluation
+
+- **Admin** — status, repo, rescan, cache stats/gc/clear, telemetry, compress, delta,
+  checkpoint, waste.
+- **Context economy** — text compression, delta edits, checkpoints, token counting and
+  savings telemetry (real token counting needs the `tokenizer` feature).
+- **Evaluation** — `admin eval` scores retrieval quality and token savings against
+  JSONL task files.
+
+## Code navigation (optional)
+
+Code navigation is compiled in by default but is not required: the `hacienda-legal`
+profile deliberately ships **without** any code tooling (no MCP `code`, no CLI `code`
+group).
+
+`code` modes: `outline`, `symbols`, `grep`, `files`, `find`, `definition`,
+`references`, `callers`, `implementations`, `dependents`, `expand`, `semantic`,
+and `chunk`.
+
+- **Outline, symbols, grep, files, find** — structural navigation over the code map:
+  per-file outlines, symbol search, content and symbol queries, file discovery.
+- **References, callers, implementations, dependents, expand** — name-based call and
+  dependency sweeps; the optional precise-resolution tier (`code-intel-js` via oxc for
+  JS/TS, `code-intel-stack` for Python/Java) annotates hits with `resolved: true|false`
+  and reports `resolved_total`. (`resolved`/`resolved_total` are `callers` response
+  fields; `references` itself is name-only.)
+- **Definition** — resolves a `path:line:column` position to its definition, following
+  import hops across files.
+- **Semantic search (`semantic`, `chunk`)** — vector, BM25 and exact lanes, fused
+  and re-ranked; `chunk` fetches source of a semantic match.
+
+`graph` modes: `calls`, `neighbors`, `path`, `subgraph`, `communities`, `map`,
+`export`, `display`, `open`; plus `entities` and `rag` in `hacienda-legal`. Export
+via JSON/DOT/Mermaid/GraphML/Cypher/HTML/SVG renderers.
+
+### Git intelligence
+
+`git` modes: `status`, `recent`, `touching`, `by_path`, `churn`, `diff`,
+`diff_outline`, `blame`, `blame_symbol`, `symbol_history`, `search`, `show`.
+
+- **MCP modes** (underscore syntax): `by_path`, `diff_outline`, `blame_symbol`,
+  `symbol_history` — used via the `code-intel`/`graph` MCP endpoints.
+- **CLI subcommands** (hyphen syntax): `by-path`, `diff-outline`,
+  `blame-symbol`, `symbol-history` — used via `basemind git`.
+- **Shared modes**: `status`, `recent`, `touching`, `churn`, `diff`, `search`, `show`
+  are available in both MCP and CLI.
+- Status, history walks, path-focused queries, churn, textual/structural diff, line
+  and symbol blame, commit search (live index or precomputed `git-history` index).
 
 ## Install and start
 
@@ -61,7 +136,7 @@ Download an archive from the
 [release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
 for your OS and CPU, unpack it and put `basemind` on your `PATH`. The plugin
 installers for Claude Code, Codex and the other harnesses are described in the
-[full documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs).
+[installation guide](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs/start/installation.mdx).
 
 From a repository root:
 
