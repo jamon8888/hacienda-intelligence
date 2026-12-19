@@ -127,6 +127,7 @@ via JSON/DOT/Mermaid/GraphML/Cypher/HTML/SVG renderers.
   `blame-symbol`, `symbol-history` — used via `basemind git`.
 - **Shared modes**: `status`, `recent`, `touching`, `churn`, `diff`, `search`, `show`
   are available in both MCP and CLI.
+
 - Status, history walks, path-focused queries, churn, textual/structural diff, line
   and symbol blame, commit search (live index or precomputed `git-history` index).
 
