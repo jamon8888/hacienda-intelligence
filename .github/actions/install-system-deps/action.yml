@@ -114,9 +114,9 @@ runs:
               # The hosted Intel runner can have framework Python symlinks in /usr/local.
               # Homebrew may install python@3.15 as a dependency but fail its initial link
               # because of those files; retrying the same install alone cannot recover.
-              if [[ "${RUNNER_ENVIRONMENT:-}" == "github-hosted" ]] \
-                && brew list --versions python@3.15 >/dev/null 2>&1; then
-                brew link --overwrite python@3.15
+              # Detect GitHub-hosted Intel macOS runners (python@3.15 link conflict)
+               if [[ "$(uname -m)" == "x86_64" && "${RUNNER_OS}" == "macOS" ]]; then
+                brew link --overwrite python@3.15 || { echo "::warning::brew link --overwrite python@3.15 failed"; }
               fi
               break
             fi

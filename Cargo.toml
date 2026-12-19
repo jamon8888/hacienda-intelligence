@@ -59,7 +59,7 @@ members = [
 ]
 
 [workspace.dependencies]
-agent-client-protocol = "5"
+agent-client-protocol = "5.9"
 
 [workspace.lints.clippy]
 all = "warn"
