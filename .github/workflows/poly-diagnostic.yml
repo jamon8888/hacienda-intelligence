@@ -1,0 +1,27 @@
+name: poly diagnostic
+
+on:
+  push:
+    branches:
+      - fix/legal-profile-codereabbit-fixes
+
+jobs:
+  formatter-diff:
+    runs-on: ubuntu-latest
+    env:
+      POLY_TRUST: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xberg-io/actions/setup-c-cpp-tools@v1
+        with:
+          install-cppcheck: "false"
+          install-shellcheck: "false"
+      - uses: polylint/polylint@v0
+        with:
+          version: v0.32.1
+      - name: Print formatter diff
+        run: |
+          set -euo pipefail
+          poly fmt --fix . || true
+          git diff --stat
+          git diff -- README.md
