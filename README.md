@@ -159,7 +159,7 @@ Download an archive from the
 [release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
 for your OS and CPU, unpack it and put `basemind` on your `PATH`. The plugin
 installers for Claude Code, Codex and the other harnesses are described in the
-[installation docs](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs).
+[installation guide](plugin/README.md#install).
 
 From a repository root:
 

@@ -188,14 +188,16 @@ jobs:
       # ~keep change leaves failures in several binaries at once, and discovering them one CI
       # ~break introduced in a PR is caught on merge instead, which is a round-trip, not a
       # ~keep release.
-      # ~keep `matrix.skip_args` is empty on every other leg, so the `--` tail is harmless there:
-      # ~keep all tests still run on Linux, Windows and macOS ARM. Only the two runner-specific
-      # ~keep legs above use it, and only for the exact test names recorded in their comments.
+      # ~keep The Apple Silicon runner has returned filesystem I/O errors across unrelated Fjall
+      # ~keep tests under the default harness fan-out. Limit only that runner to two test threads;
+      # ~keep its existing exact test skips. The Intel runner keeps its named skips only.
       - name: cargo test
         shell: bash
         run: |
           if [[ "${{ runner.os }}" == "Windows" ]]; then
             cargo test --workspace --features "${{ matrix.features }}" --jobs 1 --quiet --no-fail-fast -- ${{ matrix.skip_args || '' }}
+          elif [[ "${{ runner.os }}" == "macOS" && "${{ runner.arch }}" == "ARM64" ]]; then
+            cargo test --workspace --features "${{ matrix.features }}" --quiet --no-fail-fast -- --test-threads=2 ${{ matrix.skip_args || '' }}
           else
             cargo test --workspace --features "${{ matrix.features }}" --quiet --no-fail-fast -- ${{ matrix.skip_args || '' }}
           fi
