@@ -101,6 +101,9 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
+          # ~keep macos-15-intel can resolve an older stable than the other runners; the locked
+          # ~keep html-to-markdown-rs and xberg releases require Rust 1.99.
+          toolchain: "1.99.1"
           components: rustfmt, clippy
 
       - name: Install system dependencies

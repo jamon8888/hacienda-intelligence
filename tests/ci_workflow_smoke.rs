@@ -226,6 +226,10 @@ fn matrix_entry<'a>(test: &'a str, os: &str, features: &str) -> &'a str {
 fn macos_runner_specific_skips_are_narrow_and_shared_by_one_test_step() {
     let workflow = workflow();
     let test = test_job(&workflow);
+    assert!(
+        test.contains("toolchain: \"1.99.1\""),
+        "the test matrix must pin Rust 1.99.1 because the Intel runner can resolve an older stable"
+    );
 
     let test_step = test
         .split("- name: cargo test")
