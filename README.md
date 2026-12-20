@@ -1,6 +1,6 @@
 # Hacienda Intelligence
 
-Hacienda Intelligence is a privacy knowledge mcp and cli server for Claude desktop, Chatgpt and coding agents. It enabled users load folders with sensitive documents to be extracted, pseudonimyzed load into a vector graph database (rag BM25 hybrid search)  to let user interact with frontier models without leaking any personal information to external API. It is suited to reglemented professionnals with strong privacy concerns.
+Hacienda Intelligence is a privacy-first knowledge server (MCP and CLI) for Claude Desktop, ChatGPT, and coding agents. It lets users load folders of sensitive documents, then extracts and pseudonymizes their content before indexing it into a vector graph database with hybrid RAG/BM25 search. Users can therefore interact with frontier models without leaking any personal information to external APIs. It is designed for regulated professionals with strict confidentiality requirements.
 
 
 ## Platform overview
