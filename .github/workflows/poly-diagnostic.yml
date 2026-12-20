@@ -12,6 +12,11 @@ jobs:
       POLY_TRUST: "1"
     steps:
       - uses: actions/checkout@v7
+      - uses: xberg-io/actions/setup-rust@v1
+        with:
+          components: rustfmt, clippy
+          install-llvm-cov: "false"
+          use-sccache: "true"
       - uses: xberg-io/actions/setup-c-cpp-tools@v1
         with:
           install-cppcheck: "false"
