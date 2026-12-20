@@ -1,27 +1,7 @@
 # Hacienda Intelligence
 
-Hacienda Intelligence is the context and communication layer for coding agents. One
-local server maps a repository's code, documents and git history, and gives agents a
-shared channel to coordinate — so they answer from structure and search instead of
-re-reading files.
+Hacienda Intelligence is a privacy knowledge mcp and cli server for Claude desktop, Chatgpt and coding agents. It enabled users load folders with sensitive documents to be extracted, pseudonimyzed load into a vector graph database (rag BM25 hybrid search)  to let user interact with frontier models without leaking any personal information to external API. It is suited to reglemented professionnals with strong privacy concerns.
 
-## Current release: v0.40.1
-
-[Download v0.40.1](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1) ·
-[Repository](https://github.com/jamon8888/hacienda-intelligence) ·
-[Documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs)
-
-Published from `main`. This is the latest non-prerelease release; all release
-candidates and drafts were removed. The tag points at the verified build.
-
-### Assets shipped
-
-- CLI binaries: macOS (arm64, x86_64, Universal), Linux (x86_64, aarch64), Windows (x86_64).
-- Three profiles: `full` (code, git, documents, memory, web, comms, shells),
-  `hacienda` (documents, memory, code-search, NER, comms) and `hacienda-legal`
-  (documents, memory, vault, NER, GraphRAG).
-- Installers: Windows `setup.exe`, macOS `.dmg` (both profiles).
-- `basemind_0.40.1_checksums.txt` — verify any asset with SHA-256 before use.
 
 ## Platform overview
 
@@ -180,6 +160,24 @@ For MCP clients, register the stdio server:
 ```
 
 Set `BASEMIND_BIN=/path/to/basemind` to make the plugin launcher use a local build.
+
+## Current release: v0.40.1
+
+[Download v0.40.1](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1) ·
+[Repository](https://github.com/jamon8888/hacienda-intelligence) ·
+[Documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs)
+
+Published from `main`. This is the latest non-prerelease release; all release
+candidates and drafts were removed. The tag points at the verified build.
+
+### Assets shipped
+
+- CLI binaries: macOS (arm64, x86_64, Universal), Linux (x86_64, aarch64), Windows (x86_64).
+- Three profiles: `full` (code, git, documents, memory, web, comms, shells),
+  `hacienda` (documents, memory, code-search, NER, comms) and `hacienda-legal`
+  (documents, memory, vault, NER, GraphRAG).
+- Installers: Windows `setup.exe`, macOS `.dmg` (both profiles).
+- `basemind_0.40.1_checksums.txt` — verify any asset with SHA-256 before use.
 
 ## Configuration and references
 
