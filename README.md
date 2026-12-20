@@ -2,7 +2,6 @@
 
 Hacienda Intelligence is a privacy-first knowledge server (MCP and CLI) for Claude Desktop, ChatGPT, and coding agents. It lets users load folders of sensitive documents, then extracts and pseudonymizes their content before indexing it into a vector graph database with hybrid RAG/BM25 search and deep contextual memory. Users can therefore interact with frontier models without leaking any personal information to external APIs. It is designed for regulated professionals with strict confidentiality requirements.
 
-
 ## Platform overview
 
 Hacienda Intelligence turns any repository into a navigable, searchable, graphable,
@@ -29,6 +28,7 @@ basemind init --profile legal --yes
 ```
 
 This will:
+
 - Create a `basemind.toml` scaffold with NER enabled by default
 - Set `embed = true` for semantic document search
 - Configure `extraction_timeout_secs = 900` for 80-page scanned documents

@@ -58,7 +58,7 @@ jobs:
           - os: ubuntu-latest
             features: "legal"
             timeout_minutes: 180
-            debug: "1"
+            debug: "0"
           # macOS Apple Silicon legal profile build
           - os: macos-latest
             features: "legal"
@@ -76,7 +76,7 @@ jobs:
           - os: windows-2022
             features: "legal"
             timeout_minutes: 180
-            debug: "1"
+            debug: "0"
     steps:
       - uses: actions/checkout@v4
 
@@ -101,6 +101,9 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
         with:
+          # ~keep macos-15-intel can resolve an older stable than the other runners; the locked
+          # ~keep html-to-markdown-rs and xberg releases require Rust 1.99.
+          toolchain: "1.99.1"
           components: rustfmt, clippy
 
       - name: Install system dependencies
@@ -188,12 +191,19 @@ jobs:
       # ~keep change leaves failures in several binaries at once, and discovering them one CI
       # ~break introduced in a PR is caught on merge instead, which is a round-trip, not a
       # ~keep release.
-      # ~keep `matrix.skip_args` is empty on every other leg, so the `--` tail is harmless there:
-      # ~keep all tests still run on Linux, Windows and macOS ARM. Only the two runner-specific
-      # ~keep legs above use it, and only for the exact test names recorded in their comments.
+      # ~keep The Apple Silicon runner has returned filesystem I/O errors across unrelated Fjall
+      # ~keep tests under the default harness fan-out. Limit only that runner to two test threads;
+      # ~keep its existing exact test skips. The Intel runner keeps its named skips only.
       - name: cargo test
         shell: bash
-        run: cargo test --workspace --features "${{ matrix.features }}" --quiet --no-fail-fast -- ${{ matrix.skip_args || '' }}
+        run: |
+          if [[ "${{ runner.os }}" == "Windows" ]]; then
+            cargo test --workspace --features "${{ matrix.features }}" --jobs 1 --quiet --no-fail-fast -- ${{ matrix.skip_args || '' }}
+          elif [[ "${{ runner.os }}" == "macOS" && "${{ runner.arch }}" == "ARM64" ]]; then
+            cargo test --workspace --features "${{ matrix.features }}" --quiet --no-fail-fast -- --test-threads=2 ${{ matrix.skip_args || '' }}
+          else
+            cargo test --workspace --features "${{ matrix.features }}" --quiet --no-fail-fast -- ${{ matrix.skip_args || '' }}
+          fi
 
       # ~keep The debug test artifacts are dead weight once `cargo test` has passed, and with the
       # ~keep `full` feature set they plus the release build overflow the macOS runner's disk.

@@ -226,6 +226,10 @@ fn matrix_entry<'a>(test: &'a str, os: &str, features: &str) -> &'a str {
 fn macos_runner_specific_skips_are_narrow_and_shared_by_one_test_step() {
     let workflow = workflow();
     let test = test_job(&workflow);
+    assert!(
+        test.contains("toolchain: \"1.99.1\""),
+        "the test matrix must pin Rust 1.99.1 because the Intel runner can resolve an older stable"
+    );
 
     let test_step = test
         .split("- name: cargo test")
@@ -241,12 +245,44 @@ fn macos_runner_specific_skips_are_narrow_and_shared_by_one_test_step() {
         "the shared `cargo test` step must forward `matrix.skip_args` to the libtest harness; \
          an empty tail is a no-op on every other leg"
     );
+    assert_test_platform_commands(test_step);
+    assert_named_runner_skips(test);
+    assert_skip_entries_are_narrow(test);
     assert!(
         !test.contains("continue-on-error:") && !test.contains("tolerate_failure:"),
         "no matrix leg may tolerate a whole-job failure: the known flakes are scoped by exact \
          test name on two legs, so every remaining test must pass honestly"
     );
+}
 
+fn assert_test_platform_commands(test_step: &str) {
+    let windows_branch = test_step
+        .split("if [[ \"${{ runner.os }}\" == \"Windows\" ]]; then")
+        .nth(1)
+        .expect("Windows must have an explicit test command branch");
+    let (windows_command, remaining_branches) = windows_branch
+        .split_once("elif ")
+        .expect("the Windows branch must precede the macOS ARM branch");
+    assert!(
+        windows_command.contains("--jobs 1"),
+        "Windows must compile test targets serially to avoid exhausting the runner paging file"
+    );
+    let (macos_arm_branch, non_windows_branch) = remaining_branches
+        .split_once("else")
+        .expect("the macOS ARM branch must precede the default branch");
+    assert!(
+        macos_arm_branch.contains("\"${{ runner.os }}\" == \"macOS\"")
+            && macos_arm_branch.contains("\"${{ runner.arch }}\" == \"ARM64\"")
+            && macos_arm_branch.contains("--test-threads=2"),
+        "only Apple Silicon must limit test harness concurrency"
+    );
+    assert!(
+        non_windows_branch.contains("--no-fail-fast -- ${{ matrix.skip_args || '' }}"),
+        "the default command must retain the full suite and the existing narrow runner skips"
+    );
+}
+
+fn assert_named_runner_skips(test: &str) {
     let intel = matrix_entry(test, "macos-15-intel", "legal");
     for name in [
         "parallel_memory_put_and_search",
@@ -270,7 +306,9 @@ fn macos_runner_specific_skips_are_narrow_and_shared_by_one_test_step() {
             "the macOS Silicon legal leg must skip the exact Fjall-EIO test `{name}`"
         );
     }
+}
 
+fn assert_skip_entries_are_narrow(test: &str) {
     // Only those two entries declare skips. In particular Linux and Windows stay unskipped.
     let skip_entries = test
         .lines()
