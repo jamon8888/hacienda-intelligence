@@ -55,10 +55,12 @@ This will:
 - Set `phase_budget_secs = 1800` for bounded document scan processing
 - Enable `max_concurrent_documents = 1` for resource frugality
 - Set `keep_models_warm = false` and `onnx_provider = "cpu"` for Intel macOS resource management
-- Configure legal-specific NER categories and custom labels
+- Configure legal-specific NER categories and custom labels (optional — must be added manually in `basemind.toml`; see `examples/basemind-hacienda-legal.toml` for examples)
 - Include legal-specific document patterns like `scans/**` and `contrats/**`
 
-This profile is designed for confidential professional deployments where document redaction, NER, and GraphRAG capabilities are required while withholding code navigation and web crawling capabilities.
+This profile enforces TOML defaults for document processing: NER always-on, embeddings always-on, a 900-second extraction timeout for 80-page scanned documents, a 1800-second phase budget, single-document concurrency, and CPU ONNX provider.
+
+The stated capability boundary — document redaction, vault rehydration, NER, GraphRAG, withholding of code navigation and web crawling — is determined by the build profile (`hacienda-legal` or `legal` alias), not by `init --profile legal` alone. `basemind init --profile legal` only selects these TOML defaults; compiling in or removing code/web tooling requires the corresponding build-time feature profile.
 
 ## What Hacienda Intelligence provides
 
@@ -142,7 +144,7 @@ via JSON/DOT/Mermaid/GraphML/Cypher/HTML/SVG renderers.
 `diff_outline`, `blame`, `blame_symbol`, `symbol_history`, `search`, `show`.
 
 - **MCP modes** (underscore syntax): `by_path`, `diff_outline`, `blame_symbol`,
-  `symbol_history` — used via the `code-intel`/`graph` MCP endpoints.
+  `symbol_history` — used via the `git` MCP tool.
 - **CLI subcommands** (hyphen syntax): `by-path`, `diff-outline`,
   `blame-symbol`, `symbol-history` — used via `basemind git`.
 - **Shared modes**: `status`, `recent`, `touching`, `churn`, `diff`, `search`, `show`
@@ -156,7 +158,7 @@ Download an archive from the
 [release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
 for your OS and CPU, unpack it and put `basemind` on your `PATH`. The plugin
 installers for Claude Code, Codex and the other harnesses are described in the
-[installation guide](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs/start/installation.mdx).
+[installation docs](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs).
 
 From a repository root:
 

@@ -275,7 +275,7 @@ fn intel_release_uses_a_pinned_current_installer_only_for_intel() {
     let checkout = step_block(intel, "Checkout current dependency installer");
     let intel_installer = step_block(intel, "Install system dependencies (current Intel installer)");
     let other_installers = step_block(intel, "Install system dependencies");
-    let installer_commit = "dd32cbcc37df577fadf7e14f3484e1a7bce873de";
+    let installer_commit = "ccc9db5a02058bf0a990eb4533cd6f348a3eed1b";
 
     assert!(
         intel

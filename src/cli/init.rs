@@ -226,7 +226,8 @@ pub enum RulesTarget {
 /// `legal` = legal profile with enforced NER + embeddings + bounded OCR ingest.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
 pub enum ProfileTarget {
-    #[default] Full,
+    #[default]
+    Full,
     Hacienda,
     Legal,
 }
