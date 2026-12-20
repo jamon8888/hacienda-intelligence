@@ -222,6 +222,15 @@ pub enum RulesTarget {
     None,
 }
 
+/// The profile to initialize. `full` = default full feature set, `hacienda` = minimal feature set,
+/// `legal` = legal profile with enforced NER + embeddings + bounded OCR ingest.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, ValueEnum)]
+pub enum ProfileTarget {
+    #[default] Full,
+    Hacienda,
+    Legal,
+}
+
 /// Clap value parser accepting exactly the [`Capability`] slugs; keeps `--help` and validation in
 /// sync with the enum.
 fn capability_slugs() -> clap::builder::PossibleValuesParser {
@@ -278,6 +287,12 @@ pub struct InitArgs {
     /// these locations, so a config written elsewhere would never be read.
     #[arg(long, value_name = "DIR")]
     pub config_dir: Option<String>,
+
+    /// Profile to initialize. Accepted values: `legal`, `hacienda`, or `full`. When `legal` is
+    /// selected, the scaffold enforces NER + embeddings always-on and sets bounded OCR ingest
+    /// timeouts, aligned with the `hacienda-legal` build profile requirements.
+    #[arg(long, value_enum, default_value_t = ProfileTarget::Full)]
+    pub profile: ProfileTarget,
 }
 
 /// One planned filesystem effect, collected before anything is written so `--print` can report a
@@ -308,7 +323,7 @@ pub fn run(root: &Path, args: &InitArgs) -> Result<()> {
     let settings_plan = init_settings::resolve_settings_plan(root, settings_target);
 
     let mut changes = Vec::new();
-    changes.push(plan_config(root, args.config_dir.as_deref())?);
+    changes.push(plan_config(root, args.config_dir.as_deref(), args.profile)?);
     if let Some(rule_change) = plan_rules_change(&rules_plan, &caps, sections)? {
         changes.push(rule_change);
     }
@@ -495,7 +510,7 @@ fn prompt_capabilities() -> Result<Vec<Capability>> {
 }
 
 /// Plan the `basemind.toml` write: scaffold when absent, keep when present.
-fn plan_config(root: &Path, config_dir: Option<&str>) -> Result<Change> {
+fn plan_config(root: &Path, config_dir: Option<&str>, profile: ProfileTarget) -> Result<Change> {
     let path = resolve_init_config_path(root, config_dir)?;
     if path.exists() {
         return Ok(Change::NoOp {
@@ -516,10 +531,43 @@ fn plan_config(root: &Path, config_dir: Option<&str>) -> Result<Change> {
             path.display()
         );
     }
+    // Select a profile-specific scaffold
+    let scaffold = match profile {
+        ProfileTarget::Legal => {
+            let mut content = INIT_SCAFFOLD_TOML.to_string();
+            // Legal profile: enforce NER + embeddings always-on and bounded OCR ingest.
+            // Replace commented defaults in existing [documents] and [resources] sections with
+            // explicit legal-profile settings, avoiding duplicate section headers.
+            content = content.replace(
+                "# Route archives (.zip/.tar/.jar/…) into the recursive archive extractor. Off by default so one\n# archive can't explode into thousands of embeds. True binaries are always skipped. In the shared\n# daemon this also needs BASEMIND_DAEMON_ALLOW_EXTRACT_ARCHIVES=1 in the daemon's environment.\n# extract_archives = false",
+                "# Route archives (.zip/.tar/.jar/…) into the recursive archive extractor. Off by default so one\n# archive can't explode into thousands of embeds. True binaries are always skipped. In the shared\n# daemon this also needs BASEMIND_DAEMON_ALLOW_EXTRACT_ARCHIVES=1 in the daemon's environment.\nextract_archives = false\nextraction_timeout_secs = 900\nphase_budget_secs = 1800",
+            );
+            content = content.replace(
+                "# Embed documents for semantic search. ON by default — embeddings pay off on real prose / OCR.\n# embed = true",
+                "# Embed documents for semantic search. ON by default — embeddings pay off on real prose / OCR.\nembed = true",
+            );
+            content = content.replace(
+                "# max_concurrent_documents = 0\n# embed_batch_size = 32",
+                "# max_concurrent_documents = 0\nmax_concurrent_documents = 1\n# Legal profile: bounded concurrent document extraction.\n# embed_batch_size = 32",
+            );
+            // Add [documents.ner] section at the end before [resources]
+            content = content.replace(
+                "\n[resources]",
+                "\n[documents.ner]\n# Legal profile enforcement: NER always-on\nenabled = true\nbackend = \"onnx\"\n# Zero-shot labels tuned for legal corpora — see examples/basemind-hacienda-legal.toml\n# custom_labels = [\"docket number\", \"case name\", \"court\", \"statute citation\", \"party\", \"matter number\"]\n\n[resources]",
+            );
+            content = content.replace(
+                "# ONNX Runtime execution provider for every model basemind loads (embeddings, reranking, layout\n# detection, NER). Defaults to `cpu`",
+                "# ONNX Runtime execution provider for every model basemind loads (embeddings, reranking, layout\n# detection, NER). Defaults to `cpu`\nonnx_provider = \"cpu\"\n# Legal profile: explicit CPU provider",
+            );
+            content
+        }
+        ProfileTarget::Hacienda => INIT_SCAFFOLD_TOML.to_string(),
+        ProfileTarget::Full => INIT_SCAFFOLD_TOML.to_string(),
+    };
     Ok(Change::Write {
         path,
         note: "wrote basemind.toml scaffold",
-        contents: INIT_SCAFFOLD_TOML.to_string(),
+        contents: scaffold,
     })
 }
 

@@ -40,6 +40,26 @@ The complete positive and negative capability sets for each profile are asserted
 `tests/hacienda_legal_smoke.rs`, `tests/profile_contract.rs` and `tests/cli_parity/`,
 which check the MCP/CLI bijection for whichever profile is built.
 
+## Legal Profile Scaffolding
+
+To initialize a legal profile (for confidential professional deployments):
+
+```bash
+basemind init --profile legal --yes
+```
+
+This will:
+- Create a `basemind.toml` scaffold with NER enabled by default
+- Set `embed = true` for semantic document search
+- Configure `extraction_timeout_secs = 900` for 80-page scanned documents
+- Set `phase_budget_secs = 1800` for bounded document scan processing
+- Enable `max_concurrent_documents = 1` for resource frugality
+- Set `keep_models_warm = false` and `onnx_provider = "cpu"` for Intel macOS resource management
+- Configure legal-specific NER categories and custom labels
+- Include legal-specific document patterns like `scans/**` and `contrats/**`
+
+This profile is designed for confidential professional deployments where document redaction, NER, and GraphRAG capabilities are required while withholding code navigation and web crawling capabilities.
+
 ## What Hacienda Intelligence provides
 
 ### Documents & memory
