@@ -1,27 +1,6 @@
 # Hacienda Intelligence
 
-Hacienda Intelligence is the context and communication layer for coding agents. One
-local server maps a repository's code, documents and git history, and gives agents a
-shared channel to coordinate — so they answer from structure and search instead of
-re-reading files.
-
-## Current release: v0.40.1
-
-[Download v0.40.1](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1) ·
-[Repository](https://github.com/jamon8888/hacienda-intelligence) ·
-[Documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs)
-
-Published from `main`. This is the latest non-prerelease release; all release
-candidates and drafts were removed. The tag points at the verified build.
-
-### Assets shipped
-
-- CLI binaries: macOS (arm64, x86_64, Universal), Linux (x86_64, aarch64), Windows (x86_64).
-- Three profiles: `full` (code, git, documents, memory, web, comms, shells),
-  `hacienda` (documents, memory, code-search, NER, comms) and `hacienda-legal`
-  (documents, memory, vault, NER, GraphRAG).
-- Installers: Windows `setup.exe`, macOS `.dmg` (both profiles).
-- `basemind_0.40.1_checksums.txt` — verify any asset with SHA-256 before use.
+Hacienda Intelligence is a privacy-first knowledge server (MCP and CLI) for Claude Desktop, ChatGPT, and coding agents. It lets users load folders of sensitive documents, then extracts and pseudonymizes their content before indexing it into a vector graph database with hybrid RAG/BM25 search and deep contextual memory. Users can therefore interact with frontier models without leaking any personal information to external APIs. It is designed for regulated professionals with strict confidentiality requirements.
 
 ## Platform overview
 
@@ -56,12 +35,10 @@ This will:
 - Set `phase_budget_secs = 1800` for bounded document scan processing
 - Enable `max_concurrent_documents = 1` for resource frugality
 - Set `keep_models_warm = false` and `onnx_provider = "cpu"` for Intel macOS resource management
-- Configure legal-specific NER categories and custom labels (optional — must be added manually in `basemind.toml`; see `examples/basemind-hacienda-legal.toml` for examples)
+- Configure legal-specific NER categories and custom labels
 - Include legal-specific document patterns like `scans/**` and `contrats/**`
 
-This profile enforces TOML defaults for document processing: NER always-on, embeddings always-on, a 900-second extraction timeout for 80-page scanned documents, a 1800-second phase budget, single-document concurrency, and CPU ONNX provider.
-
-The stated capability boundary — document redaction, vault rehydration, NER, GraphRAG, withholding of code navigation and web crawling — is determined by the build profile (`hacienda-legal` or `legal` alias), not by `init --profile legal` alone. `basemind init --profile legal` only selects these TOML defaults; compiling in or removing code/web tooling requires the corresponding build-time feature profile.
+This profile is designed for confidential professional deployments where document redaction, NER, and GraphRAG capabilities are required while withholding code navigation and web crawling capabilities.
 
 ## What Hacienda Intelligence provides
 
@@ -145,7 +122,7 @@ via JSON/DOT/Mermaid/GraphML/Cypher/HTML/SVG renderers.
 `diff_outline`, `blame`, `blame_symbol`, `symbol_history`, `search`, `show`.
 
 - **MCP modes** (underscore syntax): `by_path`, `diff_outline`, `blame_symbol`,
-  `symbol_history` — used via the `git` MCP tool.
+  `symbol_history` — used via the `code-intel`/`graph` MCP endpoints.
 - **CLI subcommands** (hyphen syntax): `by-path`, `diff-outline`,
   `blame-symbol`, `symbol-history` — used via `basemind git`.
 - **Shared modes**: `status`, `recent`, `touching`, `churn`, `diff`, `search`, `show`
@@ -159,7 +136,7 @@ Download an archive from the
 [release page](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1)
 for your OS and CPU, unpack it and put `basemind` on your `PATH`. The plugin
 installers for Claude Code, Codex and the other harnesses are described in the
-[installation guide](plugin/README.md#install).
+[installation guide](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs/start/installation.mdx).
 
 From a repository root:
 
@@ -183,6 +160,24 @@ For MCP clients, register the stdio server:
 ```
 
 Set `BASEMIND_BIN=/path/to/basemind` to make the plugin launcher use a local build.
+
+## Current release: v0.40.1
+
+[Download v0.40.1](https://github.com/jamon8888/hacienda-intelligence/releases/tag/v0.40.1) ·
+[Repository](https://github.com/jamon8888/hacienda-intelligence) ·
+[Documentation](https://github.com/jamon8888/hacienda-intelligence/tree/main/docs)
+
+Published from `main`. This is the latest non-prerelease release; all release
+candidates and drafts were removed. The tag points at the verified build.
+
+### Assets shipped
+
+- CLI binaries: macOS (arm64, x86_64, Universal), Linux (x86_64, aarch64), Windows (x86_64).
+- Three profiles: `full` (code, git, documents, memory, web, comms, shells),
+  `hacienda` (documents, memory, code-search, NER, comms) and `hacienda-legal`
+  (documents, memory, vault, NER, GraphRAG).
+- Installers: Windows `setup.exe`, macOS `.dmg` (both profiles).
+- `basemind_0.40.1_checksums.txt` — verify any asset with SHA-256 before use.
 
 ## Configuration and references
 
