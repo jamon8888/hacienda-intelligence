@@ -257,7 +257,7 @@ impl DocumentsConfig {
         52_428_800
     }
     fn default_extraction_timeout_secs() -> u64 {
-        120
+        900
     }
     fn default_phase_budget_secs() -> u64 {
         1_800
@@ -379,9 +379,9 @@ pub use super::enrichment::{
 #[derive(Debug, Clone, Default, Serialize, Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
 pub struct NerConfig {
-    /// Master switch — off by default; ONNX backend downloads gline-rs weights on
-    /// first use, LLM backend costs API tokens. Maps to `Some(NerConfig)` /
-    /// `None` on `ExtractionConfig.ner`.
+    /// Master switch — on by default in the legal profile; ONNX backend downloads
+    /// gline-rs weights on first use, LLM backend costs API tokens. Maps to
+    /// `Some(NerConfig)` / `None` on `ExtractionConfig.ner`.
     #[serde(default)]
     pub enabled: bool,
     /// Backend selection. `onnx` uses gline-rs locally; `llm` routes through the

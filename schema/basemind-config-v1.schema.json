@@ -78,7 +78,7 @@
         "extension_denylist": [],
         "max_chunks_per_document": 2000,
         "max_pages": 500,
-        "extraction_timeout_secs": 120,
+        "extraction_timeout_secs": 900,
         "phase_budget_secs": 1800,
         "max_abandoned_extractions": 4,
         "markdown_chunk_max_bytes": 1048576,
