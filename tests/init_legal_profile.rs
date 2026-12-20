@@ -80,18 +80,16 @@ fn legal_profile_is_idempotent() {
     let out1 = run_legal_init(root, &["--yes"]);
     assert!(!out1.contains("error"), "first init should succeed");
 
+    let config_path = config::config_path(root);
+    let cfg1_raw = std::fs::read_to_string(&config_path).expect("read config first time");
+    let cfg1 = config::load(root).expect("load config first time");
+
     // Second run (idempotent)
     let out2 = run_legal_init(root, &["--yes"]);
     assert!(!out2.contains("error"), "second init should succeed");
 
     // Config should be unchanged
-    // Capture the full config file bytes after the first initialization
-    let config_path = config::config_path(root);
-    let cfg1_raw = std::fs::read_to_string(&config_path).expect("read config first time");
-    // Capture the full config file bytes after the second initialization
     let cfg2_raw = std::fs::read_to_string(&config_path).expect("read config second time");
-    // Compare key fields to ensure config is unchanged after second run
-    let cfg1 = config::load(root).expect("load config first time");
     let cfg2 = config::load(root).expect("load config second time");
     let field_map = |c: &basemind::config::ConfigV1| {
         (

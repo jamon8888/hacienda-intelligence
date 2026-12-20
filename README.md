@@ -49,6 +49,7 @@ basemind init --profile legal --yes
 ```
 
 This will:
+
 - Create a `basemind.toml` scaffold with NER enabled by default
 - Set `embed = true` for semantic document search
 - Configure `extraction_timeout_secs = 900` for 80-page scanned documents

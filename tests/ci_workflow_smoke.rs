@@ -242,6 +242,10 @@ fn macos_runner_specific_skips_are_narrow_and_shared_by_one_test_step() {
          an empty tail is a no-op on every other leg"
     );
     assert!(
+        test_step.contains("runner.os") && test_step.contains("--jobs 1"),
+        "Windows must compile test targets serially to avoid exhausting the runner paging file"
+    );
+    assert!(
         !test.contains("continue-on-error:") && !test.contains("tolerate_failure:"),
         "no matrix leg may tolerate a whole-job failure: the known flakes are scoped by exact \
          test name on two legs, so every remaining test must pass honestly"
