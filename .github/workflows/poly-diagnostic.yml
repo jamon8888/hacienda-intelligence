@@ -1,0 +1,35 @@
+name: poly diagnostic
+
+on:
+  push:
+    branches:
+      - fix/legal-profile-codereabbit-fixes
+
+jobs:
+  formatter-diff:
+    runs-on: ubuntu-latest
+    env:
+      POLY_TRUST: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xberg-io/actions/setup-rust@v1
+        with:
+          components: rustfmt, clippy
+          install-llvm-cov: "false"
+          use-sccache: "true"
+      - uses: xberg-io/actions/setup-c-cpp-tools@v1
+        with:
+          install-cppcheck: "false"
+          install-shellcheck: "false"
+      - uses: polylint/polylint@v0
+        with:
+          version: v0.32.1
+      - name: Run exact formatter command
+        run: |
+          set +e
+          poly fmt .
+          status=$?
+          set -e
+          echo "poly_exit=$status"
+          git status --short
+          exit 0
