@@ -27,6 +27,7 @@ jobs:
       - name: Print formatter diff
         run: |
           set -euo pipefail
+          rm .github/workflows/poly-diagnostic.yml
           poly fmt --fix . || true
           git diff --stat
           git diff -- README.md
