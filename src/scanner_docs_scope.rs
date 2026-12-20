@@ -3,6 +3,7 @@ pub(crate) fn doc_scope_for<'a>(
     default_scope: &'a str,
     config: &crate::config::Config,
 ) -> std::borrow::Cow<'a, str> {
+    let rel = rel.replace('\\', "/");
     if !crate::path::is_external_key(rel.as_bytes()) {
         return std::borrow::Cow::Borrowed(default_scope);
     }
