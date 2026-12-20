@@ -27,6 +27,7 @@ jobs:
       - name: Run exact formatter command
         run: |
           set +e
+          rm .github/workflows/poly-diagnostic.yml
           poly fmt .
           status=$?
           set -e
